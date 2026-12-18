@@ -33,7 +33,7 @@ function getFeatureGeometry(element: OSMElement): ParkGeometry {
     const geometry = element.geometry
 
     if (!geometry) {
-        throw new Error('Parque encontrado sem geometria')
+        throw new Error(tg('addPark.errors.noGeometry'))
     }
 
     if (isLatLonGeometry(geometry)) {
@@ -56,7 +56,7 @@ export function convertParkToFeature(element: any): Feature<Geometry> {
     let geometry = element.geometry
 
     if (!geometry) {
-        throw new Error('Elemento sem geometria')
+        throw new Error(tg('map.errors.parkWithoutGeometry'))
     }
 
     // 🔥 SE FOR GEOJSON, USA DIRETO
@@ -78,7 +78,7 @@ export function convertParkToFeature(element: any): Feature<Geometry> {
             type: "Feature",
             geometry: geometry,
             properties: {
-                name: element.tags?.name || element.name || 'Parque sem nome'
+                name: element.tags?.name || element.name || tg('common.unnamedPark')
             }
         },
         {

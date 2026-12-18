@@ -7,7 +7,7 @@
           <!-- MENU SANDUÍCHE -->
           <div class="menu-container">
             <Button
-                aria-label="Menu"
+                :aria-label="$t('menu.open')"
                 icon="pi pi-bars"
                 rounded
                 severity="secondary"
@@ -21,7 +21,7 @@
             <input
                 v-model="search"
                 class="search-field"
-                placeholder="Pesquisar parque..."
+                :placeholder="$t('menu.searchPlaceholder')"
                 type="text"
                 @blur="hideParkSuggestions"
                 @input="onParkInput($event)"
@@ -30,7 +30,7 @@
             <Button
                 :loading="loading || analyzing"
                 icon="pi pi-search"
-                label="Buscar"
+                :label="$t('menu.search')"
                 @click="handleSearch"
             />
           </div>
@@ -43,14 +43,14 @@
           <!-- MODO NORMAL -->
           <template v-if="!isAddingPark">
             <div class="menu-section">
-              <label class="menu-label"><i class="pi pi-map-marker"></i> Selecionar Parque</label>
+              <label class="menu-label"><i class="pi pi-map-marker"></i> {{ $t('menu.selectPark') }}</label>
               <Select
                   v-model="selectedPark"
                   :loading="loadingParks"
                   :options="parkList"
                   fluid
                   optionLabel="name"
-                  placeholder="Selecione um parque..."
+                  :placeholder="$t('menu.selectParkPlaceholder')"
                   @change="handleSelectParkFromList"
               >
                 <template #option="slotProps">
@@ -65,17 +65,22 @@
             <Button
                 fluid
                 icon="pi pi-plus"
-                label=" Adicionar Parque"
+                :label="$t('menu.addPark')"
                 @click="startAddPark"
             />
             <Button
                 fluid
                 icon="pi pi-trash"
-                label=" Deletar Parque"
+                :label="$t('menu.deletePark')"
                 outlined
                 severity="danger"
                 @click="showDeleteDialog = true"
             />
+
+            <div class="menu-section">
+              <label class="menu-label"><i class="pi pi-language"></i> {{ $t('common.language') }}</label>
+              <LanguageSwitcher/>
+            </div>
           </template>
 
           <ParkDeleteDialog
@@ -89,13 +94,13 @@
             <div class="menu-section">
               <label class="menu-label">
                 <Tree :size="16"/>
-                <span>Nome do Parque</span>
+                <span>{{ $t('addPark.name') }}</span>
               </label>
               <div class="autocomplete-wrapper">
                 <input
                     v-model="newParkName"
                     class="add-field"
-                    placeholder="Digite o nome do parque..."
+                    :placeholder="$t('addPark.namePlaceholder')"
                     type="text"
                     @blur="hideParkSuggestions"
                     @input="onParkInput($event)"
@@ -108,7 +113,7 @@
                       class="autocomplete-item"
                       @mousedown.prevent="selectPark(park)"
                   >
-                    <span class="park-name">{{ park.name || 'Parque sem nome' }}</span>
+                    <span class="park-name">{{ park.name || $t('common.unnamedPark') }}</span>
                     <span class="park-location">{{ park.city || '' }}, {{ park.country || '' }}</span>
                   </div>
                 </div>
@@ -117,12 +122,12 @@
 
             <!-- País -->
             <div class="menu-section">
-              <label class="menu-label"><i class="pi pi-globe"></i> País</label>
+              <label class="menu-label"><i class="pi pi-globe"></i> {{ $t('addPark.country') }}</label>
               <div class="autocomplete-wrapper">
                 <input
                     v-model="newParkCountry"
                     class="add-field"
-                    placeholder="Digite o país..."
+                    :placeholder="$t('addPark.countryPlaceholder')"
                     type="text"
                     @blur="hideCountrySuggestions"
                     @input="onCountryInput"
@@ -143,12 +148,12 @@
 
             <!-- Cidade -->
             <div class="menu-section">
-              <label class="menu-label"><i class="pi pi-map"></i> Cidade</label>
+              <label class="menu-label"><i class="pi pi-map"></i> {{ $t('addPark.city') }}</label>
               <div ref="cityWrapperRef" class="autocomplete-wrapper">
                 <input
                     v-model="newParkCity"
                     class="add-field"
-                    placeholder="Digite a cidade..."
+                    :placeholder="$t('addPark.cityPlaceholder')"
                     type="text"
                     @blur="onCityBlur"
                     @focus="onCityFocus"
@@ -172,11 +177,11 @@
             <div class="menu-section">
               <label class="menu-label">
                 <PinRotate size="16"/>
-                Configuração dos Buffers
+                {{ $t('addPark.buffers') }}
               </label>
               <div class="buffer-config">
                 <div class="buffer-field">
-                  <label for="numBuffers">Número de anéis</label>
+                  <label for="numBuffers">{{ $t('addPark.numRings') }}</label>
                   <input
                       id="numBuffers"
                       v-model.number="newNumBuffers"
@@ -187,7 +192,7 @@
                   />
                 </div>
                 <div class="buffer-field">
-                  <label for="bufferDistance">Distância (m)</label>
+                  <label for="bufferDistance">{{ $t('addPark.distance') }}</label>
                   <input
                       id="bufferDistance"
                       v-model.number="newBufferDistance"
@@ -199,33 +204,33 @@
                   />
                 </div>
               </div>
-              <small class="buffer-hint">Padrão: 11 anéis de 90m. Ajuste conforme necessário.</small>
+              <small class="buffer-hint">{{ $t('addPark.buffersHint') }}</small>
             </div>
 
             <!-- Período -->
             <div class="menu-section">
-              <label class="menu-label"><i class="pi pi-calendar"></i> Período de Análise</label>
+              <label class="menu-label"><i class="pi pi-calendar"></i> {{ $t('addPark.period') }}</label>
               <div class="date-range">
                 <input
                     v-model="newParkStartDate"
                     class="add-field date-field"
-                    placeholder="Data de início *"
+                    :placeholder="$t('addPark.startDate')"
                     type="date"
                 />
                 <template v-if="!isUpToDate">
-                  <span class="date-separator">até</span>
+                  <span class="date-separator">{{ $t('addPark.until') }}</span>
                   <input
                       v-model="newParkEndDate"
                       class="add-field date-field"
-                      placeholder="Data de fim"
+                      :placeholder="$t('addPark.endDate')"
                       type="date"
                   />
                 </template>
-                <span v-else class="date-hint"><i class="pi pi-satellite"></i> até a imagem mais recente</span>
+                <span v-else class="date-hint"><i class="pi pi-satellite"></i> {{ $t('addPark.untilLatest') }}</span>
               </div>
               <div class="toggle-update-wrapper">
                 <ToggleSwitch v-model="isUpToDate"/>
-                <label class="toggle-label">Manter atualizado (buscar imagem mais recente)</label>
+                <label class="toggle-label">{{ $t('addPark.keepUpdated') }}</label>
               </div>
             </div>
 
@@ -233,7 +238,7 @@
             <div class="menu-section">
               <label class="menu-label">
                 <Satellite :size="16"/>
-                <span>Satélites</span>
+                <span>{{ $t('addPark.satellites') }}</span>
               </label>
               <div class="satellite-select-wrapper">
                 <MultiSelect
@@ -244,7 +249,7 @@
                     fluid
                     optionLabel="name"
                     optionValue="id"
-                    placeholder="Selecione os satélites..."
+                    :placeholder="$t('addPark.satellitesPlaceholder')"
                     showClear
                 >
                   <template #option="slotProps">
@@ -258,7 +263,7 @@
                   </template>
                 </MultiSelect>
                 <small class="satellite-hint">
-                  {{ selectedSatellites.length }} satélite(s) selecionado(s)
+                  {{ $t('addPark.satellitesSelected', {count: selectedSatellites.length}) }}
                 </small>
               </div>
             </div>
@@ -266,12 +271,12 @@
             <!-- Geometria Manual -->
             <div class="menu-section">
               <div class="geometry-manual-header">
-                <label class="menu-label"><i class="pi pi-pencil"></i> Geometria Manual</label>
+                <label class="menu-label"><i class="pi pi-pencil"></i> {{ $t('addPark.manualGeometry') }}</label>
                 <Button
                     :loading="drawingMode"
                     class="geometry-btn"
                     icon="pi pi-pencil"
-                    label="Desenhar no Mapa"
+                    :label="$t('addPark.drawOnMap')"
                     severity="secondary"
                     size="small"
                     @click="toggleDrawingMode"
@@ -299,21 +304,21 @@
               </div>
               <small v-else class="geometry-hint">
                 <i class="pi pi-info-circle"></i>
-                Clique no botão acima e depois clique no mapa para adicionar pontos
+                {{ $t('addPark.drawHint') }}
               </small>
             </div>
 
             <div v-if="drawingMode" class="points-actions">
               <Button
                   icon="pi pi-times"
-                  label="Cancelar"
+                  :label="$t('common.cancel')"
                   severity="danger"
                   size="small"
                   @click="cancelDrawing"
               />
               <Button
                   icon="pi pi-check"
-                  label="Usar Geometria"
+                  :label="$t('addPark.useGeometry')"
                   severity="success"
                   size="small"
                   @click="useManualGeometry"
@@ -324,14 +329,14 @@
               <Button
                   fluid
                   icon="pi pi-arrow-left"
-                  label="Voltar"
+                  :label="$t('common.back')"
                   severity="secondary"
                   @click="cancelAddParkLocal()"
               />
               <Button
                   fluid
                   icon="pi pi-check"
-                  label="Cadastrar"
+                  :label="$t('addPark.submit')"
                   @click="confirmAddPark"
               />
             </div>
@@ -350,7 +355,7 @@
           class="autocomplete-item"
           @mousedown.prevent="selectPark(park)"
       >
-        <span class="park-name">{{ park.name || 'Parque sem nome' }}</span>
+        <span class="park-name">{{ park.name || $t('common.unnamedPark') }}</span>
         <span class="park-location">{{ park.city || '' }}, {{ park.country || '' }}</span>
       </div>
     </div>
@@ -380,6 +385,7 @@ import {fetchSatellites} from "~/services/satelliteService";
 import {searchPark, type SearchParkParams} from "~/services/parkService";
 import {analyzeParkCooling} from "~/services/eeService";
 
+const {t} = useI18n()
 const {handleError, handleSuccess, handleInfo} = useNotifications()
 const {parkSuggestions, showParkSuggestions, searchParks, hideSuggestions: hideParkSuggestions} = useParkSearch()
 const showParkSugestionOnSeach = ref<boolean>(false)
@@ -549,11 +555,11 @@ function toggleDrawingMode() {
     manualPoints.value = []
     emit('pointsUpdated', manualPoints.value)
     emit('stopDrawing')
-    handleSuccess('Desenho cancelado')
+    handleSuccess(t('addPark.drawCancelled'))
   } else {
     drawingMode.value = true
     emit('startDrawing')
-    handleInfo('Clique no mapa para adicionar pontos')
+    handleInfo(t('addPark.clickToAddPoints'))
   }
 }
 
@@ -562,7 +568,7 @@ function cancelDrawing() {
   drawingMode.value = false
   emit('pointsUpdated', manualPoints.value)
   emit('stopDrawing')
-  handleSuccess('Desenho cancelado')
+  handleSuccess(t('addPark.drawCancelled'))
 }
 
 function cancelAddParkLocal() {
@@ -587,7 +593,7 @@ function removePoint(index: number) {
 
 function useManualGeometry() {
   if (manualPoints.value.length < 3) {
-    handleError('Precisa de pelo menos 3 pontos para formar um polígono')
+    handleError(t('addPark.errors.minPoints'))
     return
   }
   drawingMode.value = false
@@ -630,7 +636,7 @@ function handleSelectParkFromList() {
     isMenuOpen.value = false
     const parkData = parkToSearchResult(selectedPark.value)
     emit('select', parkData)
-    handleSuccess(`Parque "${selectedPark.value.name}" selecionado!`)
+    handleSuccess(t('menu.parkSelected', {name: selectedPark.value.name}))
   }
 }
 
@@ -655,7 +661,7 @@ function selectPark(park: ParkSuggestion) {
   }
   search.value = park.name
   showParkSuggestions.value = false
-  handleSuccess(`Parque "${park.name}" selecionado!`)
+  handleSuccess(t('menu.parkSelected', {name: park.name}))
 }
 
 function onCountryInput() {
@@ -714,10 +720,10 @@ async function confirmAddPark() {
 
   const name = newParkName.value
   const city = newParkCity.value
-  const country = newParkCountry.value
+  const country = baseData.country
 
   if (!name || !city || !country) {
-    handleError('Preencha todos os campos do parque')
+    handleError(t('addPark.errors.fillParkFields'))
     return
   }
 
@@ -728,12 +734,12 @@ async function confirmAddPark() {
     if (!osmId) {
       const nominatimResults = await searchParks(name, selectedCountryCode.value, city)
       if (!nominatimResults || nominatimResults.length === 0) {
-        handleError('Parque não encontrado. Verifique o nome e tente novamente.')
+        handleError(t('addPark.errors.notFound'))
         return
       }
       const selected = nominatimResults[0]
       if (!selected) {
-        handleError('Erro ao obter dados do parque')
+        handleError(t('addPark.errors.parkData'))
         return
       }
       osmId = selected.osm_id ?? null
@@ -744,7 +750,7 @@ async function confirmAddPark() {
       const coords: number[][] = manualPoints.value.map(p => [p.lon, p.lat])
       const firstPoint = coords[0]
       if (!firstPoint) {
-        handleError('Erro ao criar geometria: primeiro ponto não encontrado')
+        handleError(t('addPark.errors.firstPoint'))
         return
       }
       coords.push(firstPoint)
@@ -755,7 +761,7 @@ async function confirmAddPark() {
     }
 
     if (!geometryToSend && !osmId) {
-      handleError('Não foi possível obter o ID do parque ou geometria manual')
+      handleError(t('addPark.errors.noIdOrGeometry'))
       return
     }
 
@@ -769,33 +775,33 @@ async function confirmAddPark() {
 
     const result = await searchPark(payload)
     if (!result.results || result.results.length === 0) {
-      handleError('Parque não encontrado no backend')
+      handleError(t('addPark.errors.notFoundBackend'))
       return
     }
 
     const element = result.results[0]
     if (!element) {
-      handleError('Parque não encontrado no backend')
+      handleError(t('addPark.errors.notFoundBackend'))
       return
     }
     if (!element.geometry) {
-      handleError('Parque encontrado mas sem geometria')
+      handleError(t('addPark.errors.noGeometry'))
       return
     }
 
     const analysisResult = await analyzeParkCooling(element.geometry, baseData)
     emit('updateCoolingData', analysisResult)
-    handleSuccess(`Análise do "${element.name}" concluída!`)
+    handleSuccess(t('addPark.analysisDone', {name: element.name}))
 
   } catch (error) {
     console.error('❌ Erro:', error)
-    handleError('Falha ao analisar')
+    handleError(t('addPark.errors.analyzeFailed'))
   }
 }
 
 function handleSearch() {
   if (!search.value || search.value.trim().length < 2) {
-    handleError('Digite pelo menos 2 caracteres para buscar')
+    handleError(t('menu.minSearchLength'))
     return
   }
   emit('search', selectedParkData.value)

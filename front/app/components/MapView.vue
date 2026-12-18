@@ -8,12 +8,12 @@
       <!-- 🔥 BOTÃO TOGGLE SATÉLITE -->
       <button
           id="satellite-toggle-btn"
-          :data-tooltip="showSatellite ? (currentSatellite === 'arcgis' ? 'Satélite (Google)' : 'Mapa') : 'Satélite (ArcGIS)'"
-          :title="showSatellite ? (currentSatellite === 'arcgis' ? 'ArcGIS Satélite' : 'Google Satélite') : 'Mapa'"
+          :data-tooltip="satelliteButton.tooltip"
+          :title="satelliteButton.title"
           class="satellite-toggle-btn"
           @click="toggleSatellite"
       >
-        🛰️
+        {{ satelliteButton.icon }}
       </button>
 
       <!-- 🔥 OVERLAYS AGRUPADOS -->
@@ -129,7 +129,7 @@ import MainMenuOverlay from "~/components/Overlays/MainMenuOverlay.vue";
 import LayerControlsOverlay from "~/components/Overlays/LayerControlsOverlay.vue";
 import type VectorLayer from "ol/layer/Vector";
 import type {NDVIBuffer} from "~/types/ndvi";
-import {fetchForecastBatch} from "~/services/weatherService";
+import {fetchForecastBatch, type ForecastCell} from "~/services/weatherService";
 
 
 
@@ -156,6 +156,7 @@ const predefinedParks = ref<SearchParkResult[]>([])
 const searchBarRef = ref<InstanceType<typeof MainMenuOverlay> | null>(null)
 const manualPoints = ref<Array<{ lat: number; lon: number }>>([])
 const showNdvi = ref(false)
+const {t, locale, localeProperties} = useI18n()
 const {handleError, handleSuccess, handleInfo} = useNotifications()
 
 // ===== meterologia =====
@@ -173,6 +174,15 @@ const manualGeometry = ref<ParkGeometry | null>(null)
 // ===== CONTROLE DO SATÉLITE =====
 const showSatellite = ref(false)
 const currentSatellite = ref<'arcgis' | 'google'>('arcgis')
+
+const satelliteButton = computed(() => {
+  const state = showSatellite.value ? currentSatellite.value : 'off'
+  return {
+    icon: {off: '🛰️', arcgis: '🌍', google: '🗺️'}[state],
+    title: t(`map.satellite.${state}Title`),
+    tooltip: t(`map.satellite.${state}Tooltip`)
+  }
+})
 
 // ============================================================
 // 🔥 NDVI REFS
@@ -268,7 +278,7 @@ function drawParkOnMap(park: SearchParkResult): Feature<Geometry> | null {
     }
 
     if (!coords?.length) {
-      handleError('❌ Geometria sem coordenadas')
+      handleError(t('map.errors.noCoordinates'))
       return null
     }
 
@@ -304,14 +314,14 @@ function drawParkOnMap(park: SearchParkResult): Feature<Geometry> | null {
     })
 
     // Atualiza o nome
-    parkName.value = park.tags?.name || park.name || "Parque sem nome"
+    parkName.value = park.tags?.name || park.name || t('common.unnamedPark')
 
     console.log('✅ Polígono desenhado com sucesso!')
     return feature
 
   } catch (error) {
     console.error('❌ Erro ao desenhar polígono:', error)
-    handleError('Erro ao desenhar polígono')
+    handleError(t('map.errors.drawPolygon'))
     return null
   }
 }
@@ -349,24 +359,6 @@ function toggleSatellite() {
     googleLayer?.setVisible(false)
     arcgisLayer?.setVisible(false)
     showSatellite.value = false
-  }
-
-  // 🔥 ATUALIZA O BOTÃO
-  const btn = document.getElementById('satellite-toggle-btn')
-  if (btn) {
-    if (!showSatellite.value) {
-      btn.textContent = '🛰️'
-      btn.title = 'Mapa base (sem satélite)'
-      btn.setAttribute('data-tooltip', 'Mapa base')
-    } else if (currentSatellite.value === 'arcgis') {
-      btn.textContent = '🌍'
-      btn.title = 'ArcGIS Satélite (clique para trocar para Google)'
-      btn.setAttribute('data-tooltip', 'ArcGIS Satélite')
-    } else {
-      btn.textContent = '🗺️'
-      btn.title = 'Google Satélite (clique para desativar)'
-      btn.setAttribute('data-tooltip', 'Google Satélite')
-    }
   }
 }
 
@@ -411,7 +403,7 @@ async function loadParkAnalysis(park: SearchParkResult, feature: Feature<Geometr
 async function selectPark(park: SearchParkResult) {
 
   if (analyzing.value) {
-    handleError(`analyzing=${analyzing.value}`)
+    handleError(t('map.errors.analysisInProgress'))
     return
   }
   selectedParkId.value = park.id || null
@@ -419,7 +411,7 @@ async function selectPark(park: SearchParkResult) {
   console.log('🎯 Selecionando parque:', park.name)
 
   if (!park.geometry && !park.geometry_3857) {
-    handleError('Parque sem geometria')
+    handleError(t('map.errors.parkWithoutGeometry'))
     return
   }
 
@@ -445,7 +437,7 @@ async function selectPark(park: SearchParkResult) {
 
   const feature = drawParkOnMap(park)
   if (!feature) {
-    handleError('Falha ao desenhar polígono')
+    handleError(t('map.errors.drawPolygonFailed'))
     return
   }
   await loadParkAnalysis(park, feature)
@@ -492,7 +484,7 @@ async function handleAnalysisSelect(analysis: CoolingAnalysisResult) {
         if (detail.image_date) {
           await loadSensorsForDateTime(detail.image_date)
         }
-        handleSuccess(`Análise de ${detail.image_date} carregada!`)
+        handleSuccess(t('map.analysisLoaded', {date: detail.image_date}))
         return
       }
     }
@@ -508,7 +500,7 @@ async function handleAnalysisSelect(analysis: CoolingAnalysisResult) {
     await loadSensorsForDateTime(analysis.image_date)
   }
 
-  handleSuccess(`Análise de ${analysis.image_date} carregada!`)
+  handleSuccess(t('map.analysisLoaded', {date: analysis.image_date}))
 }
 
 // ============================================================
@@ -527,7 +519,7 @@ async function analyzePark(feature: Feature<Geometry>, park: SearchParkResult) {
     })
 
     if (!geojson.geometry) {
-      handleError('Geometria não encontrada')
+      handleError(t('map.errors.geometryNotFound'))
       return
     }
 
@@ -537,17 +529,17 @@ async function analyzePark(feature: Feature<Geometry>, park: SearchParkResult) {
     )
 
     if (!result.success) {
-      handleError(result.error || 'Erro desconhecido', 'Análise falhou')
+      handleError(result.error || t('common.unknownError'))
       coolingData.value = result
       return
     }
 
     updateCoolingData(result)
-    handleSuccess('Análise concluída com sucesso!')
+    handleSuccess(t('map.analysisDone'))
 
   } catch (error) {
     console.error("❌ Erro na análise:", error)
-    handleError(error, 'Erro na análise')
+    handleError(error, t('map.errors.analysis'))
     analyzing.value = false
   } finally {
     analyzing.value = false
@@ -695,7 +687,7 @@ async function searchPlace(selectedParkData: ParkSuggestion | null | undefined) 
     const elements = data.results || []
 
     if (elements.length === 0) {
-      handleInfo('Nenhum parque encontrado')
+      handleInfo(t('map.noParkFound'))
       return
     }
 
@@ -706,7 +698,7 @@ async function searchPlace(selectedParkData: ParkSuggestion | null | undefined) 
 
   } catch (error) {
     console.error("❌ Erro ao buscar parque:", error)
-    handleError(error, 'Erro ao buscar parque')
+    handleError(error, t('map.errors.searchPark'))
     results.value = []
   } finally {
     loading.value = false
@@ -877,11 +869,6 @@ onMounted(async () => {
   })
 
   setupTooltip()
-
-  const btn = document.getElementById('satellite-toggle-btn')
-  if (btn) {
-    btn.setAttribute('data-tooltip', 'Ativar satélite')
-  }
 })
 
 // 🔥 MODO DE DESENHO
@@ -1037,7 +1024,7 @@ async function loadSensorsForDateTime(imageDate: string) {
     }
   } catch (error) {
     console.error('❌ Erro ao carregar sensores:', error)
-    handleError(error, "Erro ao carregar sensores")
+    handleError(error, t('sensors.loadError'))
   }
 }
 
@@ -1090,7 +1077,7 @@ function handleParkDeleted(parkId: number) {
   }
   showNdvi.value = false
 
-  handleSuccess(`Parque deletado com sucesso!`)
+  handleSuccess(t('deletePark.parkDeletedSimple'))
 }
 
 // ============================================================
@@ -1229,14 +1216,14 @@ async function drawSensorsOnMap(sensors: SensorData[]) {
           : 'N/A'
 
       const timestamp = sensor.timestamp
-          ? new Date(sensor.timestamp).toLocaleString('pt-BR')
+          ? new Date(sensor.timestamp).toLocaleString(localeProperties.value.language)
           : 'N/A'
 
       tooltipElement.innerHTML = `
         <strong>${sensor.name}</strong><br>
         🌡️ ${sensor.temperature !== null ? sensor.temperature.toFixed(1) : '--'}°C<br>
         📍 ${sensor.latitude.toFixed(4)}, ${sensor.longitude.toFixed(4)}<br>
-        📏 Altitude: ${altitude}<br>
+        📏 ${t('sensors.altitude')}: ${altitude}<br>
         🕐 ${timestamp}
       `
       tooltipElement.style.opacity = '1'
@@ -1462,6 +1449,32 @@ let forecastRequestId = 0
 const weatherVisible = ref(true)
 
 
+function getForecastLabel(fc?: ForecastCell): string {
+  // 🔥 DETERMINÍSTICO: temperatura exata
+  if (!fc?.isSeasonal) {
+    return fc?.temperature_2m != null ? `${fc.temperature_2m.toFixed(1)}°C` : '—'
+  }
+
+  // 🔥 SAZONAL: tendência + anomalia
+  let label: string
+  if (fc.trend) label = t(`weather.${fc.trend}`)
+  else if (fc.temperature_2m != null) label = `~${fc.temperature_2m.toFixed(0)}°C`
+  else label = t('weather.noTrend')
+
+  if (fc.anomaly != null) {
+    label += ` (${fc.anomaly > 0 ? '+' : ''}${fc.anomaly.toFixed(1)}°C)`
+  }
+  return label
+}
+
+// 🔥 TROCA DE IDIOMA: atualiza os textos já desenhados no mapa
+watch(locale, () => {
+  forecastLayer?.getSource().getFeatures().forEach((feature: any) => {
+    feature.getStyle().getText().setText(getForecastLabel(feature.get('forecast')))
+    feature.changed()
+  })
+})
+
 async function drawForecastOnViewport() {
   if (!weatherVisible.value) {
     if (forecastLayer) {
@@ -1563,30 +1576,13 @@ async function drawForecastOnViewport() {
 
   cells.forEach((cell, i) => {
     const fc = results[i]
-    let label = '—'
+    const label = getForecastLabel(fc)
     let strokeColor = 'rgba(90, 90, 90, 0.4)'
     let dash = [6, 6]
 
-    // 🔥 SAZONAL: tendência + anomalia
     if (fc?.isSeasonal) {
       strokeColor = 'rgba(120, 53, 15, 0.6)'
       dash = [3, 6]
-
-      if (fc.trend === 'above') label = 'Acima da média'
-      else if (fc.trend === 'below') label = 'Abaixo da média'
-      else if (fc.trend === 'normal') label = 'Na média'
-      else if (fc.temperature_2m != null) label = `~${fc.temperature_2m.toFixed(0)}°C`
-      else label = 'Tendência indisponível'
-
-      if (fc.anomaly != null) {
-        label += ` (${fc.anomaly > 0 ? '+' : ''}${fc.anomaly.toFixed(1)}°C)`
-      }
-    }
-    // 🔥 DETERMINÍSTICO: temperatura exata
-    else if (fc?.temperature_2m != null) {
-      label = `${fc.temperature_2m.toFixed(1)}°C`
-      strokeColor = 'rgba(90, 90, 90, 0.4)'
-      dash = [6, 6]
     }
 
     const polygon = new Polygon([[
@@ -1597,7 +1593,7 @@ async function drawForecastOnViewport() {
       [cell.x, cell.y]
     ]])
 
-    const feature = new Feature({ geometry: polygon })
+    const feature = new Feature({ geometry: polygon, forecast: fc })
 
     feature.setStyle(new Style({
       stroke: new StrokeStyle({

@@ -119,7 +119,7 @@ export async function analyzeParkCooling(
 
     } catch (error) {
         const {handleError} = useNotifications()
-        handleError(error, 'Erro ao analisar park cooling')
+        handleError(error, tg('map.errors.parkCooling'))
         return {success: false, error: String(error)}
     }
 }
@@ -134,7 +134,7 @@ export function formatCoolingStats(result: CoolingAnalysisResult): {
 }[] {
     if (!result || !result.success || !result.park_lst) {
         return [
-            {label: 'Status', value: '❌ Falha na análise', color: '#dc3545'},
+            {label: tg('analysis.stats.status'), value: `❌ ${tg('analysis.stats.analysisFailed')}`, color: '#dc3545'},
         ]
     }
 
@@ -149,27 +149,27 @@ export function formatCoolingStats(result: CoolingAnalysisResult): {
 
     return [
         {
-            label: '🌡️ LST do Parque',
+            label: `🌡️ ${tg('analysis.stats.parkLst')}`,
             value: `${result.park_lst.celsius?.toFixed(2) ?? 'N/A'}°C`,
             color: '#17a2b8',
         },
         {
-            label: '❄️ PCI (Intensidade)',
+            label: `❄️ ${tg('analysis.stats.pci')}`,
             value: `${result.pci?.toFixed(2) ?? 'N/A'}°C`,
             color: pciColor,
         },
         {
-            label: '📏 PCD (Distância)',
+            label: `📏 ${tg('analysis.stats.pcd')}`,
             value: `${result.pcd ?? 'N/A'}m`,
             color: '#28a745',
         },
         {
-            label: '📐 PCA (Área)',
+            label: `📐 ${tg('analysis.stats.pca')}`,
             value: `${result.pca?.ha?.toFixed(2) ?? 'N/A'} ha`,
             color: '#6f42c1',
         },
         {
-            label: '📊 Buffers Analisados',
+            label: `📊 ${tg('analysis.stats.buffersAnalyzed')}`,
             value: `${result.buffers?.length ?? 0}`,
             color: '#6c757d',
         },
@@ -190,7 +190,7 @@ export async function getParks(): Promise<ParkListResponse> {
         const response = await fetch(`${API_URL}/api/parks`)
 
         if (!response.ok) {
-            throw new Error(`Erro HTTP ${response.status}`)
+            throw new Error(tg('notifications.httpError', {status: response.status}))
         }
 
         const data = await response.json()
@@ -239,7 +239,7 @@ export async function getParkAnalysesList(parkId: number): Promise<CoolingAnalys
         const response = await fetch(`${API_URL}/api/parks/${parkId}/analyses/list`)
         const {handleError} = useNotifications()
         if (!response.ok) {
-            handleError(`❌ Erro ao buscar análises: ${response.status}`)
+            handleError(tg('map.errors.fetchAnalyses', {status: response.status}))
             return []
         }
         const data = await response.json()
@@ -250,7 +250,7 @@ export async function getParkAnalysesList(parkId: number): Promise<CoolingAnalys
 
     } catch (error) {
         const {handleError} = useNotifications()
-        handleError('❌ Erro ao buscar lista de análises:', String(error))
+        handleError(tg('map.errors.fetchAnalysesList'))
         console.error('❌ Erro ao buscar lista de análises:', error)
         return []
     }
@@ -296,7 +296,7 @@ export async function getParkDetail(parkId: number): Promise<{
         const response = await fetch(`${API_URL}/api/parks/${parkId}`)
 
         if (!response.ok) {
-            throw new Error(`Erro HTTP ${response.status}`)
+            throw new Error(tg('notifications.httpError', {status: response.status}))
         }
 
         return await response.json()

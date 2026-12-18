@@ -22,11 +22,11 @@ export function useCitySearch() {
       })
 
       if (response.status === 429) {
-        handleInfo('Muitas requisições. Aguarde um momento...')
+        handleInfo(tg('notifications.tooManyRequests'))
         return []
       }
 
-      if (!response.ok) throw new Error(`Erro HTTP: ${response.status}`)
+      if (!response.ok) throw new Error(tg('notifications.httpError', {status: response.status}))
 
       const data = await response.json()
 

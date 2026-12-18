@@ -10,11 +10,11 @@ import type {AddParkData} from "~/types/parkSearch";
 // ============================================================
 export function useAddParkForm() {
     const {handleError, handleSuccess, handleInfo} = useNotifications()
-    const {getCodeByName} = useCountrySearch()
+    const {getCodeByName, getCountryName, toCanonicalName} = useCountrySearch()
 
     const isAddingPark = ref(false)
     const newParkName = ref('')
-    const newParkCountry = ref('Brasil')
+    const newParkCountry = ref(getCountryName('BR'))
     const newParkCity = ref('')
     const newParkStartDate = ref('')
     const newParkEndDate = ref('')
@@ -27,7 +27,7 @@ export function useAddParkForm() {
 
     function resetForm() {
         newParkName.value = ''
-        newParkCountry.value = 'Brasil'
+        newParkCountry.value = getCountryName('BR')
         newParkCity.value = ''
         newParkStartDate.value = ''
         newParkEndDate.value = ''
@@ -45,25 +45,25 @@ export function useAddParkForm() {
 
     function cancelAddPark() {
         isAddingPark.value = false
-        handleInfo('Cadastro cancelado')
+        handleInfo(tg('addPark.cancelled'))
     }
 
     function validateForm(): boolean {
         // Campos obrigatórios
         if (!newParkCity.value || !newParkCountry.value || !newParkName.value) {
-            handleError('Preencha todos os campos obrigatórios')
+            handleError(tg('addPark.errors.requiredFields'))
             return false
         }
 
         // DATA DE INÍCIO É SEMPRE OBRIGATÓRIA
         if (!newParkStartDate.value) {
-            handleError('Selecione uma data de início')
+            handleError(tg('addPark.errors.startDateRequired'))
             return false
         }
 
         // Só valida data fim se NÃO estiver mantendo atualizado
         if (!isUpToDate.value && newParkEndDate.value && newParkEndDate.value < newParkStartDate.value) {
-            handleError('Data de fim não pode ser anterior à data de início')
+            handleError(tg('addPark.errors.endBeforeStart'))
             return false
         }
 
@@ -73,7 +73,7 @@ export function useAddParkForm() {
     function getFormData(): AddParkData {
         return {
             city: newParkCity.value,
-            country: newParkCountry.value,
+            country: toCanonicalName(newParkCountry.value),
             name: newParkName.value,
             startDate: newParkStartDate.value,
             endDate: isUpToDate.value ? null : newParkEndDate.value, // Só tem fim se for manual
@@ -89,7 +89,7 @@ export function useAddParkForm() {
 
         const data = getFormData()
         isAddingPark.value = false
-        handleSuccess(`Cadastrando "${newParkName.value}" ...`)
+        handleSuccess(tg('addPark.submitting', {name: newParkName.value}))
 
         return data
     }

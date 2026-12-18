@@ -16,7 +16,7 @@ const {notifications, removeNotification} = useNotifications()
           {{ notification.message }}
         </div>
         <button
-            aria-label="Fechar notificação"
+            :aria-label="$t('notifications.close')"
             class="notification-close"
             @click="removeNotification(notification.id)"
         >

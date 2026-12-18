@@ -2,32 +2,33 @@
 <template>
   <div class="debug-page">
     <div class="container">
-      <h1>🔧 Debug API</h1>
+      <h1>🔧 {{ $t('debug.title') }}</h1>
+      <LanguageSwitcher/>
 
       <!-- Status -->
       <div class="card">
-        <h2>📡 Status da Conexão</h2>
+        <h2>📡 {{ $t('debug.connectionStatus') }}</h2>
         <div class="status-row">
-          <span class="label">URL Atual:</span>
+          <span class="label">{{ $t('debug.currentUrl') }}</span>
           <code class="url">{{ currentUrl }}</code>
-          <span v-if="isCustom" class="badge custom">Personalizada</span>
-          <span v-else class="badge default">Padrão</span>
+          <span v-if="isCustom" class="badge custom">{{ $t('debug.custom') }}</span>
+          <span v-else class="badge default">{{ $t('debug.default') }}</span>
         </div>
         <div class="status-row">
-          <span class="label">Ambiente:</span>
-          <span>{{ isProduction ? '🚀 Produção' : '💻 Desenvolvimento' }}</span>
+          <span class="label">{{ $t('debug.environment') }}</span>
+          <span>{{ isProduction ? `🚀 ${$t('debug.production')}` : `💻 ${$t('debug.development')}` }}</span>
         </div>
         <div class="status-row">
-          <span class="label">Status:</span>
+          <span class="label">{{ $t('debug.status') }}</span>
           <span v-if="connectionStatus.success" class="success">✅ Online</span>
           <span v-else class="error">❌ Offline - {{ connectionStatus.error }}</span>
         </div>
-        <button class="btn-test" @click="testConnection">🔄 Testar Conexão</button>
+        <button class="btn-test" @click="testConnection">🔄 {{ $t('debug.testConnection') }}</button>
       </div>
 
       <!-- Alterar URL -->
       <div class="card">
-        <h2>✏️ Alterar URL da API</h2>
+        <h2>✏️ {{ $t('debug.changeUrl') }}</h2>
         <div class="url-editor">
           <input
               v-model="newUrlInput"
@@ -35,11 +36,11 @@
               placeholder="http://localhost:3001"
               @keydown.enter="applyNewUrl"
           />
-          <button class="btn-primary" @click="applyNewUrl">✅ Aplicar</button>
-          <button class="btn-secondary" @click="resetToDefault">↩️ Resetar</button>
+          <button class="btn-primary" @click="applyNewUrl">✅ {{ $t('debug.apply') }}</button>
+          <button class="btn-secondary" @click="resetToDefault">↩️ {{ $t('debug.reset') }}</button>
         </div>
         <div class="quick-urls">
-          <span class="label">Rápidos:</span>
+          <span class="label">{{ $t('debug.quick') }}</span>
           <button
               v-for="url in quickUrls"
               :key="url"
@@ -54,25 +55,25 @@
 
       <!-- Testes -->
       <div class="card">
-        <h2>🧪 Testes Rápidos</h2>
+        <h2>🧪 {{ $t('debug.quickTests') }}</h2>
         <div class="test-buttons">
           <button class="btn-test" @click="testEndpoint('/api/parks')">
             📋 /api/parks
           </button>
           <button class="btn-test" @click="testAnalysis">
-            🌡️ Análise
+            🌡️ {{ $t('debug.analysis') }}
           </button>
         </div>
         <div v-if="testResult" class="test-result">
-          <h4>Resultado:</h4>
+          <h4>{{ $t('debug.result') }}</h4>
           <pre>{{ JSON.stringify(testResult, null, 2) }}</pre>
         </div>
       </div>
 
       <!-- Logs -->
       <div class="card">
-        <h2>📋 Logs</h2>
-        <button class="btn-clear" @click="clearLogs">🗑️ Limpar</button>
+        <h2>📋 {{ $t('debug.logs') }}</h2>
+        <button class="btn-clear" @click="clearLogs">🗑️ {{ $t('debug.clear') }}</button>
         <div class="logs-container">
           <div
               v-for="(log, index) in logs"
@@ -84,7 +85,7 @@
             <span class="log-message">{{ log.message }}</span>
           </div>
           <div v-if="logs.length === 0" class="empty-logs">
-            Nenhum log ainda
+            {{ $t('debug.noLogs') }}
           </div>
         </div>
       </div>
@@ -96,6 +97,7 @@
 import {computed, onMounted, ref} from 'vue'
 import {useApiConfig} from '~/composables/useApiConfig'
 
+const {t} = useI18n()
 const {
   apiUrl,
   isCustom,
@@ -128,18 +130,18 @@ const currentUrl = computed(() => apiUrl.value)
 async function applyNewUrl() {
   urlError.value = ''
   if (!newUrlInput.value || newUrlInput.value.trim() === '') {
-    urlError.value = 'Digite uma URL válida'
+    urlError.value = t('debug.enterValidUrl')
     return
   }
 
   try {
     const url = newUrlInput.value.trim().replace(/\/$/, '')
     await setApiUrl(url)
-    addLog(`URL alterada para: ${url}`, 'info')
+    addLog(t('debug.urlChanged', {url}), 'info')
     await testConnection()
   } catch (error: any) {
     urlError.value = error.message
-    addLog(`Erro: ${error.message}`, 'error')
+    addLog(t('debug.error', {message: error.message}), 'error')
   }
 }
 
@@ -147,7 +149,7 @@ async function applyNewUrl() {
 function resetToDefault() {
   resetApiUrl()
   newUrlInput.value = getApiUrl()
-  addLog('URL resetada para padrão', 'info')
+  addLog(t('debug.urlReset'), 'info')
   testConnection()
 }
 
@@ -162,9 +164,9 @@ async function testConnection() {
   const result = await testApiConnection()
   connectionStatus.value = result
   if (result.success) {
-    addLog(`Conexão OK: ${result.status} ${result.statusText}`, 'success')
+    addLog(t('debug.connectionOk', {status: `${result.status} ${result.statusText}`}), 'success')
   } else {
-    addLog(`Conexão falhou: ${result.error}`, 'error')
+    addLog(t('debug.connectionFailed', {error: result.error}), 'error')
   }
 }
 
@@ -181,10 +183,10 @@ async function testEndpoint(endpoint: string) {
       statusText: response.statusText,
       data: data,
     }
-    addLog(`Teste ${endpoint}: ${response.status}`, response.ok ? 'success' : 'error')
+    addLog(t('debug.endpointTest', {endpoint, status: response.status}), response.ok ? 'success' : 'error')
   } catch (error: any) {
     testResult.value = {success: false, error: error.message}
-    addLog(`Erro em ${endpoint}: ${error.message}`, 'error')
+    addLog(t('debug.endpointError', {endpoint, message: error.message}), 'error')
   }
 }
 

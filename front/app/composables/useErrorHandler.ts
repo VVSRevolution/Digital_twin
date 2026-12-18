@@ -31,7 +31,7 @@ export const useNotifications = () => {
         notifications.value = notifications.value.filter(n => n.id !== id)
     }
 
-    const handleError = (error: unknown, defaultMessage = 'Erro ao processar requisição', closable: boolean = true) => {
+    const handleError = (error: unknown, defaultMessage = tg('notifications.requestError'), closable: boolean = true) => {
         let message = defaultMessage
 
         if (error instanceof Error) {
@@ -46,7 +46,7 @@ export const useNotifications = () => {
         addNotification(`❌ ${formattedMessage}`, 'error', 10000, closable)
     }
 
-    const handleSuccess = (message = 'Operação realizada com sucesso!') => {
+    const handleSuccess = (message = tg('notifications.success')) => {
         console.log('✅ Sucesso:', message)
         addNotification(`✅ ${message}`, 'success')
     }

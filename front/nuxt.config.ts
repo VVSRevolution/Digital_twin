@@ -4,8 +4,21 @@ import Aura from '@primeuix/themes/aura'
 
 export default defineNuxtConfig({
     modules: [
-        '@primevue/nuxt-module'
+        '@primevue/nuxt-module',
+        '@nuxtjs/i18n'
     ],
+    i18n: {
+        strategy: 'no_prefix',
+        defaultLocale: 'pt-BR',
+        locales: [
+            {code: 'pt-BR', language: 'pt-BR', name: 'Português', file: 'pt-BR.json'},
+            {code: 'en', language: 'en-GB', name: 'English', file: 'en.json'}
+        ],
+        detectBrowserLanguage: {
+            useCookie: true,
+            cookieKey: 'i18n_locale'
+        }
+    },
     primevue: {
         options: {
             theme: {

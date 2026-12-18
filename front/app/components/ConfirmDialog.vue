@@ -20,7 +20,7 @@
 
     <template #footer>
       <Button
-          :label="`Cancelar`"
+          :label="$t('common.cancel')"
           icon="pi pi-times"
           severity="secondary"
           @click="handleCancel"

@@ -297,7 +297,7 @@ export function osmToSearchResult(element: OSMElement): SearchParkResult {
 
     return {
         id: Number(element.id),
-        name: element.name || element.tags?.name || 'Parque sem nome',
+        name: element.name || element.tags?.name || tg('common.unnamedPark'),
         city: element.city || undefined,
         country: element.country || undefined,
         osm_id: Number(element.osm_id || element.id),

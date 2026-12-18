@@ -48,7 +48,7 @@ export async function searchPark(params: SearchParkParams): Promise<SearchParkRe
 
         // 🔥 SE A RESPOSTA NÃO FOR SUCESSO
         if (!response.ok || data.success === false) {
-            const errorMsg = data.error || 'Erro ao buscar parque'
+            const errorMsg = data.error || tg('map.errors.searchPark')
             handleError(errorMsg)
             return {
                 success: false,
@@ -66,7 +66,7 @@ export async function searchPark(params: SearchParkParams): Promise<SearchParkRe
 
     } catch (error) {
         console.error('❌ Erro ao buscar parque:', error)
-        const errorMsg = error instanceof Error ? error.message : 'Erro desconhecido'
+        const errorMsg = error instanceof Error ? error.message : tg('common.unknownError')
         handleError(errorMsg)
         return {
             success: false,

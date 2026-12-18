@@ -32,11 +32,11 @@ export function useParkSearch() {
             })
 
             if (response.status === 429) {
-                handleInfo('Muitas requisições. Aguarde um momento...')
+                handleInfo(tg('notifications.tooManyRequests'))
                 return []
             }
 
-            if (!response.ok) throw new Error(`Erro HTTP: ${response.status}`)
+            if (!response.ok) throw new Error(tg('notifications.httpError', {status: response.status}))
 
             const data = await response.json()
 
@@ -85,7 +85,7 @@ export function useParkSearch() {
             if (results.length > 0) parkCache.set(cacheKey, results)
             return results
         } catch (error) {
-            handleError(error, 'Erro ao buscar parques')
+            handleError(error, tg('map.errors.searchParks'))
             return []
         }
     }

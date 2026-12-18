@@ -4,7 +4,7 @@
     <CollapsibleCard
         :defaultExpanded="true"
         icon="pi pi-calendar"
-        title="Temperatura do Ar"
+        :title="$t('sensors.title')"
     >
       <div class="sensor-content">
         <!-- 🔥 TOGGLE SENSORES -->
@@ -15,11 +15,11 @@
           />
           <label class="sensor-toggle-label">
             <i :class="{ 'pi-eye-slash': !showSensors }" class="pi pi-eye"></i>
-            {{ showSensors ? 'Mostrar sensores no mapa' : 'Ocultar sensores' }}
+            {{ showSensors ? $t('sensors.show') : $t('sensors.hide') }}
           </label>
           <Badge
               v-if="sensorCount > 0"
-              :value="`${sensorCount} ativos`"
+              :value="$t('sensors.active', {count: sensorCount})"
               severity="info"
               size="small"
           />
@@ -33,7 +33,7 @@
           />
           <label class="weather-toggle-label">
             <i :class="{ 'weather-off': !showWeather }" class="pi pi-cloud"></i>
-            {{ showWeather ? 'Mostrar meteorologia no mapa' : 'Ocultar meteorologia' }}
+            {{ showWeather ? $t('sensors.showWeather') : $t('sensors.hideWeather') }}
           </label>
         </div>
 
@@ -47,7 +47,7 @@
           <Button
               :loading="loading"
               icon="pi pi-refresh"
-              label="Atualizar"
+              :label="$t('sensors.refresh')"
               severity="secondary"
               size="small"
               @click="refreshSensors"

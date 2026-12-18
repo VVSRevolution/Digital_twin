@@ -5,7 +5,7 @@
         v-if="showStats && coolingData"
         :defaultExpanded="true"
         icon="pi pi-chart-bar"
-        title="Análise Térmica"
+        :title="$t('analysis.title')"
     >
       <!-- HEADER -->
       <div class="stats-header">
@@ -17,13 +17,13 @@
         </h4>
         <Tag
             :severity="coolingData.success ? 'success' : 'danger'"
-            :value="coolingData.success ? 'OK' : 'Falha'"
+            :value="coolingData.success ? 'OK' : $t('analysis.failed')"
         />
       </div>
 
       <!-- DATA DA IMAGEM -->
       <div v-if="coolingData.image_date" class="stat-item image-date">
-        <span><i class="pi pi-calendar"></i> Data da Imagem</span>
+        <span><i class="pi pi-calendar"></i> {{ $t('analysis.imageDate') }}</span>
         <strong>{{ formatDate(coolingData.image_date) }}</strong>
       </div>
 
@@ -31,9 +31,9 @@
       <div class="stat-item buffer-info">
         <label>
           <PinRotate color="#166534" size="16"/>
-          <span>Buffers</span>
+          <span>{{ $t('analysis.buffers') }}</span>
         </label>
-        <strong>{{ coolingData.num_buffers || 11 }} anéis × {{ coolingData.buffer_distance || 30 }}m</strong>
+        <strong>{{ $t('analysis.rings', {count: coolingData.num_buffers || 11}) }} × {{ coolingData.buffer_distance || 30 }}m</strong>
       </div>
 
       <!-- STATS -->
@@ -60,10 +60,10 @@
             <h4>
               <label>
                 <SignalStream class="buffer-header-icon" size="28"/>
-                <span>Anéis de Temperatura</span>
+                <span>{{ $t('analysis.temperatureRings') }}</span>
               </label>
             </h4>
-            <span class="buffer-total">{{ coolingData.buffers.length }} anéis</span>
+            <span class="buffer-total">{{ $t('analysis.rings', {count: coolingData.buffers.length}) }}</span>
           </div>
           <div class="stats-grid">
             <div
@@ -73,7 +73,7 @@
                   background: getBufferGradient(buffer, coolingData.buffers),
                   borderColor: getBufferBorderColor(buffer, coolingData.buffers),
                 }"
-                :title="`${buffer.distance}m - ${buffer.statistics?.mean?.toFixed(1) ?? 'N/A'}°C - ${buffer.statistics?.count ?? 0} pixels`"
+                :title="`${buffer.distance}m - ${buffer.statistics?.mean?.toFixed(1) ?? 'N/A'}°C - ${$t('qa.pixels', {count: buffer.statistics?.count ?? 0})}`"
                 class="stats-item"
             >
               <div class="stats-item-header">
@@ -114,7 +114,7 @@
         >
           <div class="qa-section-header-left">
             <i class="pi pi-shield qa-header-icon"></i>
-            <span class="qa-section-title">Qualidade da Imagem (QA)</span>
+            <span class="qa-section-title">{{ $t('qa.title') }}</span>
           </div>
           <div class="qa-section-header-right">
             <i :class="isQaExpanded ? 'pi pi-chevron-up' : 'pi pi-chevron-down'" class="qa-toggle-icon"></i>
@@ -128,9 +128,9 @@
                 <div class="qa-header">
                   <div class="qa-header-left">
                     <i class="pi pi-chart-pie qa-header-icon"></i>
-                    <span class="qa-header-title">Qualidade dos Pixels</span>
+                    <span class="qa-header-title">{{ $t('qa.pixelQuality') }}</span>
                   </div>
-                  <Badge :value="`${coolingData.qa_pixel.total} pixels`" severity="info"/>
+                  <Badge :value="$t('qa.pixels', {count: coolingData.qa_pixel.total})" severity="info"/>
                 </div>
                 <div class="qa-types">
                   <div
@@ -140,7 +140,7 @@
                   >
                     <div class="qa-type-row">
                       <span class="qa-emoji">{{ type.emoji || '❓' }}</span>
-                      <span class="qa-description">{{ type.description }}</span>
+                      <span class="qa-description">{{ getQaDescription(key, type.description) }}</span>
                     </div>
                     <div class="qa-type-row">
                       <span class="qa-count">{{ type.count }} px</span>
@@ -161,23 +161,23 @@
                 <div class="qa-header">
                   <div class="qa-header-left">
                     <i class="pi pi-gauge qa-header-icon"></i>
-                    <span class="qa-header-title">Incerteza da Temperatura</span>
+                    <span class="qa-header-title">{{ $t('qa.uncertainty') }}</span>
                   </div>
-                  <Badge :value="`${coolingData.st_qa.count} pixels`" severity="info"/>
+                  <Badge :value="$t('qa.pixels', {count: coolingData.st_qa.count})" severity="info"/>
                 </div>
                 <div class="st-qa-stats">
                   <div class="st-qa-item">
-                    <span class="st-qa-label">Média</span>
+                    <span class="st-qa-label">{{ $t('qa.mean') }}</span>
                     <span :class="getStQaClass(coolingData.st_qa.mean_kelvin)" class="st-qa-value">
                       {{ coolingData.st_qa.mean_kelvin }} K
                     </span>
                   </div>
                   <div class="st-qa-item">
-                    <span class="st-qa-label">Mínimo</span>
+                    <span class="st-qa-label">{{ $t('qa.min') }}</span>
                     <span class="st-qa-value">{{ coolingData.st_qa.min_kelvin }} K</span>
                   </div>
                   <div class="st-qa-item">
-                    <span class="st-qa-label">Máximo</span>
+                    <span class="st-qa-label">{{ $t('qa.max') }}</span>
                     <span class="st-qa-value">{{ coolingData.st_qa.max_kelvin }} K</span>
                   </div>
                 </div>
@@ -201,6 +201,8 @@ import {PinRotate, SignalStream, Temperature, Tree} from 'reicon-vue';
 import {ref} from 'vue'
 import type {CoolingAnalysisResult} from '~/types'
 import {formatCoolingStats} from '@/services'
+
+const {t, te, localeProperties} = useI18n()
 
 // ============================================================
 // 🔥 PROPS
@@ -227,13 +229,19 @@ const isQaExpanded = ref(true)
 function formatDate(dateStr: string): string {
   if (!dateStr) return 'N/A'
   const date = new Date(dateStr)
-  return date.toLocaleDateString('pt-BR', {
+  return date.toLocaleDateString(localeProperties.value.language, {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
     hour: '2-digit',
     minute: '2-digit'
   })
+}
+
+// O backend envia a descrição em português; traduz pelo código do QA_PIXEL
+function getQaDescription(code: string | number, fallback: string): string {
+  const key = `qa.types.${code}`
+  return te(key) ? t(key) : fallback
 }
 
 function toggleQaSection() {
@@ -259,10 +267,10 @@ function getStQaStatus(value: number | null | undefined): string {
 }
 
 function getStQaMessage(value: number | null | undefined): string {
-  if (value === null || value === undefined) return 'Sem dados'
-  if (value < 3) return 'Temperatura confiável (incerteza < 3K)'
-  if (value < 5) return 'Temperatura com incerteza moderada (3-5K)'
-  return 'Temperatura NÃO é confiável (incerteza > 5K)'
+  if (value === null || value === undefined) return t('qa.noData')
+  if (value < 3) return t('qa.reliable')
+  if (value < 5) return t('qa.moderate')
+  return t('qa.unreliable')
 }
 
 function getStatusIcon(meanKelvin: number | null | undefined): string {

@@ -6,7 +6,7 @@
       :style="{ width: '700px', maxWidth: '90vw' }"
       :visible="visible"
       class="delete-dialog"
-      header="Gerenciar Parques"
+      :header="$t('deletePark.title')"
       @update:visible="handleVisibleChange"
   >
     <div class="delete-dialog-content">
@@ -14,21 +14,21 @@
       <div class="delete-dialog-alert">
         <i class="pi pi-info-circle" style="color: #f59e0b;"></i>
         <span>
-          Clique em um parque para ver suas análises.
-          <strong>Deletar um parque remove TODAS as suas análises.</strong>
+          {{ $t('deletePark.info') }}
+          <strong>{{ $t('deletePark.warning') }}</strong>
         </span>
       </div>
 
       <!-- LOADING -->
       <div v-if="loading" class="delete-loading">
         <i class="pi pi-spin pi-spinner"></i>
-        Carregando parques...
+        {{ $t('deletePark.loadingParks') }}
       </div>
 
       <!-- SEM PARQUES -->
       <div v-else-if="parks.length === 0" class="delete-empty">
         <i class="pi pi-inbox"></i>
-        <span>Nenhum parque cadastrado</span>
+        <span>{{ $t('deletePark.noParks') }}</span>
       </div>
 
       <!-- LISTA DE PARQUES -->
@@ -49,7 +49,7 @@
               <!-- BOTÃO DELETAR TODAS ANÁLISES -->
               <div class="tooltip-wrapper">
                 <Button
-                    v-tooltip.top="'Deletar todas as análises deste parque'"
+                    v-tooltip.top="$t('deletePark.deleteAllTooltip')"
                     :loading="deletingAllAnalysesId === park.id"
                     class="delete-all-analyses-btn"
                     rounded
@@ -67,7 +67,7 @@
               <!-- BOTÃO DELETAR PARQUE -->
               <div class="tooltip-wrapper">
                 <Button
-                    v-tooltip.top="'Deletar parque e todas as análises'"
+                    v-tooltip.top="$t('deletePark.deleteParkTooltip')"
                     :loading="deletingParkId === park.id"
                     class="delete-park-btn"
                     icon="pi pi-trash"
@@ -89,11 +89,11 @@
           <div v-if="expandedParkId === park.id" class="delete-analyses-container">
             <div v-if="loadingAnalyses[park.id!]" class="delete-analyses-loading">
               <i class="pi pi-spin pi-spinner"></i>
-              Carregando análises...
+              {{ $t('deletePark.loadingAnalyses') }}
             </div>
             <div v-else-if="!analyses[park.id!] || analyses[park.id!]?.length === 0" class="delete-analyses-empty">
               <i class="pi pi-info-circle"></i>
-              <span>Nenhuma análise encontrada para este parque</span>
+              <span>{{ $t('deletePark.noAnalyses') }}</span>
             </div>
             <div v-else class="delete-analyses-list">
               <div
@@ -105,14 +105,14 @@
                   <!-- DATA -->
                   <div class="delete-analysis-field">
                     <i class="pi pi-calendar"></i>
-                    <span class="delete-analysis-label">Data:</span>
+                    <span class="delete-analysis-label">{{ $t('deletePark.date') }}:</span>
                     <span class="delete-analysis-value">{{ formatDate(analysis.image_date || '') }}</span>
                   </div>
 
                   <!-- HORA (se tiver) -->
                   <div v-if="analysis.analyzed_at" class="delete-analysis-field">
                     <i class="pi pi-clock"></i>
-                    <span class="delete-analysis-label">Hora:</span>
+                    <span class="delete-analysis-label">{{ $t('deletePark.time') }}:</span>
                     <span class="delete-analysis-value">{{ formatTime(analysis.analyzed_at) }}</span>
                   </div>
 
@@ -130,14 +130,14 @@
                   <!-- SATÉLITE -->
                   <div class="delete-analysis-field">
                     <i class="pi pi-satellite"></i>
-                    <span class="delete-analysis-label">Satélite:</span>
+                    <span class="delete-analysis-label">{{ $t('deletePark.satellite') }}:</span>
                     <span class="delete-analysis-value">{{ analysis.satellite_name || 'Landsat 8' }}</span>
                   </div>
                 </div>
                 <!-- BOTÃO DELETAR ANÁLISE -->
                 <div class="tooltip-wrapper">
                   <Button
-                      v-tooltip.top="'Deletar esta análise'"
+                      v-tooltip.top="$t('deletePark.deleteAnalysisTooltip')"
                       :loading="deletingAnalysisId === analysis.analysis_id"
                       class="delete-analysis-btn"
                       rounded
@@ -160,7 +160,7 @@
 
     <template #footer>
       <Button
-          :label="`Fechar`"
+          :label="$t('common.close')"
           icon="pi pi-times"
           severity="secondary"
           @click="closeDialog"
@@ -174,8 +174,8 @@
       :detail="deleteParkDetail"
       :loading="deletingParkId !== null"
       :message="deleteParkMessage"
-      confirm-label="Deletar Parque"
-      title="Deletar Parque"
+      :confirm-label="$t('menu.deletePark')"
+      :title="$t('menu.deletePark')"
       type="danger"
       @cancel="parkToDelete = null"
       @confirm="confirmDeletePark"
@@ -186,9 +186,9 @@
       v-model:visible="showConfirmDeleteAnalysis"
       :detail="deleteAnalysisDetail"
       :loading="deletingAnalysisId !== null"
-      :message="'Tem certeza que deseja deletar esta análise?'"
-      confirm-label="Deletar Análise"
-      title="🗑️ Deletar Análise"
+      :message="$t('deletePark.confirmAnalysis')"
+      :confirm-label="$t('deletePark.deleteAnalysis')"
+      :title="`🗑️ ${$t('deletePark.deleteAnalysis')}`"
       type="warning"
       @cancel="analysisToDelete = null"
       @confirm="confirmDeleteAnalysis"
@@ -204,6 +204,7 @@ import type {CoolingAnalysisResult} from '~/types'
 import ConfirmDialog from '~/components/ConfirmDialog.vue'
 import {Eraser} from 'reicon-vue'
 
+const {t, localeProperties} = useI18n()
 const {handleError, handleSuccess} = useNotifications()
 
 // ============================================================
@@ -245,18 +246,18 @@ const analysesCount = ref(0)
 // ============================================================
 const deleteParkMessage = computed(() => {
   const name = parkToDelete.value?.name || ''
-  return `Tem certeza que deseja deletar o parque "${name}"?`
+  return t('deletePark.confirmPark', {name})
 })
 
 const deleteParkDetail = computed(() => {
-  return `Todas as análises deste parque também serão removidas.`
+  return t('deletePark.confirmParkDetail')
 })
 
 const deleteAnalysisDetail = computed(() => {
   const date = analysisToDelete.value?.image_date || 'N/A'
   const temp = analysisToDelete.value?.park_lst_celsius
   const tempStr = temp !== undefined && temp !== null ? ` | LST: ${temp.toFixed(1)}°C` : ''
-  return `Data: ${formatDate(date)}${tempStr}`
+  return `${t('deletePark.date')}: ${formatDate(date)}${tempStr}`
 })
 
 // ============================================================
@@ -265,7 +266,7 @@ const deleteAnalysisDetail = computed(() => {
 function formatDate(dateStr: string): string {
   if (!dateStr) return 'N/A'
   const date = new Date(dateStr)
-  return date.toLocaleDateString('pt-BR', {
+  return date.toLocaleDateString(localeProperties.value.language, {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric'
@@ -275,7 +276,7 @@ function formatDate(dateStr: string): string {
 function formatTime(dateStr: string): string {
   if (!dateStr) return 'N/A'
   const date = new Date(dateStr)
-  return date.toLocaleTimeString('pt-BR', {
+  return date.toLocaleTimeString(localeProperties.value.language, {
     hour: '2-digit',
     minute: '2-digit'
   })
@@ -312,7 +313,7 @@ async function loadParks() {
     }
   } catch (error) {
     console.error('Erro ao carregar parques:', error)
-    handleError('Erro ao carregar lista de parques')
+    handleError(t('deletePark.errors.loadParks'))
   } finally {
     loading.value = false
   }
@@ -355,7 +356,7 @@ async function loadAnalyses(parkId: number) {
 function openDeleteAllAnalysesConfirm(parkId: number) {
   const park = parks.value.find(p => p.id === parkId)
   if (!park) {
-    handleError('Parque não encontrado')
+    handleError(t('deletePark.errors.parkNotFound'))
     return
   }
 
@@ -363,7 +364,7 @@ function openDeleteAllAnalysesConfirm(parkId: number) {
   analysesCount.value = analyses.value[parkId]?.length || 0
 
   if (analysesCount.value === 0) {
-    handleError('Este parque não tem análises para deletar')
+    handleError(t('deletePark.errors.noAnalysesToDelete'))
     return
   }
 
@@ -385,7 +386,7 @@ async function confirmDeleteAllAnalyses() {
   try {
     const result = await deleteAllAnalyses(parkId)
     if (result.success) {
-      handleSuccess(`Todas as ${result.analyses_deleted || 0} análises do parque "${parkName}" foram deletadas!`)
+      handleSuccess(t('deletePark.allAnalysesDeleted', {count: result.analyses_deleted || 0, name: parkName}))
 
       if (analyses.value[parkId]) {
         analyses.value[parkId] = []
@@ -393,11 +394,11 @@ async function confirmDeleteAllAnalyses() {
 
       await loadAnalyses(parkId)
     } else {
-      handleError(result.error || 'Erro ao deletar análises')
+      handleError(result.error || t('deletePark.errors.deleteAnalyses'))
     }
   } catch (error) {
     console.error('❌ Erro ao deletar análises:', error)
-    handleError('Erro ao deletar análises')
+    handleError(t('deletePark.errors.deleteAnalyses'))
   } finally {
     deletingAllAnalysesId.value = null
     parkToDeleteAllAnalyses.value = null
@@ -410,7 +411,7 @@ async function confirmDeleteAllAnalyses() {
 function openDeleteParkConfirm(parkId: number) {
   const park = parks.value.find(p => p.id === parkId)
   if (!park) {
-    handleError('Parque não encontrado')
+    handleError(t('deletePark.errors.parkNotFound'))
     return
   }
 
@@ -434,7 +435,7 @@ async function confirmDeletePark() {
   try {
     const result = await deletePark(parkId)
     if (result.success) {
-      handleSuccess(`Parque "${parkName}" e ${result.analyses_deleted || 0} análises deletados!`)
+      handleSuccess(t('deletePark.parkDeleted', {name: parkName, count: result.analyses_deleted || 0}))
 
       parks.value = parks.value.filter(p => p.id !== parkId)
       delete analyses.value[parkId]
@@ -446,11 +447,11 @@ async function confirmDeletePark() {
 
       emit('deleted', parkId)
     } else {
-      handleError(result.error || 'Erro ao deletar parque')
+      handleError(result.error || t('deletePark.errors.deletePark'))
     }
   } catch (error) {
     console.error('❌ Erro ao deletar parque:', error)
-    handleError('Erro ao deletar parque')
+    handleError(t('deletePark.errors.deletePark'))
   } finally {
     deletingParkId.value = null
     parkToDelete.value = null
@@ -465,7 +466,7 @@ function openDeleteAnalysisConfirm(parkId: number, analysisId: number) {
   const analysis = parkAnalyses.find(a => a.analysis_id === analysisId)
 
   if (!analysis) {
-    handleError('Análise não encontrada')
+    handleError(t('deletePark.errors.analysisNotFound'))
     return
   }
 
@@ -483,7 +484,7 @@ async function confirmDeleteAnalysis() {
   const parkId = analysisToDelete.value.park_id
 
   if (!analysisId || !parkId) {
-    handleError('ID da análise ou parque não encontrado')
+    handleError(t('deletePark.errors.missingIds'))
     return
   }
 
@@ -493,7 +494,7 @@ async function confirmDeleteAnalysis() {
   try {
     const result = await deleteAnalysis(parkId, analysisId)
     if (result.success) {
-      handleSuccess(`Análise deletada com sucesso!`)
+      handleSuccess(t('deletePark.analysisDeleted'))
 
       if (analyses.value[parkId]) {
         analyses.value[parkId] = analyses.value[parkId].filter(a => a.analysis_id !== analysisId)
@@ -501,11 +502,11 @@ async function confirmDeleteAnalysis() {
 
       emit('analysisDeleted', analysisId)
     } else {
-      handleError(result.error || 'Erro ao deletar análise')
+      handleError(result.error || t('deletePark.errors.deleteAnalysis'))
     }
   } catch (error) {
     console.error('❌ Erro ao deletar análise:', error)
-    handleError('Erro ao deletar análise')
+    handleError(t('deletePark.errors.deleteAnalysis'))
   } finally {
     deletingAnalysisId.value = null
     analysisToDelete.value = null

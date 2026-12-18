@@ -6,7 +6,7 @@
         :badge="results.length"
         :defaultExpanded="true"
         icon="pi pi-list"
-        title="Resultados"
+        :title="$t('results.title')"
     >
       <div
           v-for="item in results"
@@ -16,7 +16,7 @@
       >
         <label class="result-name">
           <Tree :size="16"/>
-          <span>{{ item.tags?.name || item.name || 'Parque sem nome' }}</span>
+          <span>{{ item.tags?.name || item.name || $t('common.unnamedPark') }}</span>
         </label>
         <label class="result-location">
           <i class="pi pi-map-marker"></i>

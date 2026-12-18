@@ -168,7 +168,7 @@ async function fetchForecastBatchSingle(
 
     if (error || !url) {
         const { handleError } = useNotifications()
-        handleError(error ?? 'Não foi possível consultar a previsão para esta data.')
+        handleError(error ?? tg('weather.errors.unavailable'))
         return []
     }
 
@@ -178,13 +178,13 @@ async function fetchForecastBatchSingle(
 
             if (response.status === 429) {
                 const { handleInfo } = useNotifications()
-                handleInfo('Muitas requisições à API de previsão. Aguarde um momento.')
+                handleInfo(tg('weather.errors.tooManyRequests'))
                 const stale = cache.get(cacheKey)
                 return stale ? stale.data : []
             }
 
             if (!response.ok) {
-                let reason = `Erro HTTP ${response.status}`
+                let reason = tg('notifications.httpError', {status: response.status})
                 try {
                     const errBody = await response.json()
                     if (errBody?.reason) reason = errBody.reason
@@ -198,7 +198,7 @@ async function fetchForecastBatchSingle(
             return parseResults(data, lats, lons, targetHour, isSeasonal)
         } catch (err) {
             const { handleError } = useNotifications()
-            handleError(err, 'Erro de rede ao consultar a previsão.')
+            handleError(err, tg('weather.errors.network'))
             return []
         } finally {
             inFlight = null
@@ -239,16 +239,16 @@ export async function fetchForecastBatch(
         const target = options.targetDatetime
 
         if (isSeasonal) {
-            handleInfo('Previsão sazonal (probabilística, 36 km, ensemble SEAS5) — não é previsão determinística.')
+            handleInfo(tg('weather.seasonal'))
         } else if (target) {
             const diffDays = (new Date(target).getTime() - Date.now()) / (1000 * 60 * 60 * 24)
             if (diffDays < -1) {
-                handleInfo('Previsão histórica (o que o modelo previa naquela data).')
+                handleInfo(tg('weather.historical'))
             } else {
-                handleInfo('Previsão determinística (Open-Meteo, ~9 km).')
+                handleInfo(tg('weather.deterministic'))
             }
         } else {
-            handleInfo('Previsão atual (Open-Meteo, ~9 km).')
+            handleInfo(tg('weather.current'))
         }
     }
 

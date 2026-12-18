@@ -51,7 +51,7 @@ export const useApiConfig = () => {
                 localStorage.setItem(STORAGE_KEY, cleanUrl)
             }
         } catch (error) {
-            throw new Error('URL inválida! Use o formato: http://localhost:3001')
+            throw new Error(tg('api.invalidUrl', {example: 'http://localhost:3001'}))
         }
     }
 
@@ -81,7 +81,7 @@ export const useApiConfig = () => {
         } catch (error: any) {
             return {
                 success: false,
-                error: error.message || 'Falha na conexão',
+                error: error.message || tg('api.connectionFailed'),
                 status: undefined,
                 statusText: undefined
             }

@@ -3,7 +3,7 @@
     <CollapsibleCard
         :defaultExpanded="true"
         icon="pi pi-th-large"
-        title="Camadas"
+        :title="$t('layers.title')"
     >
       <!-- 🔥 PIXELS DE TEMPERATURA -->
       <div v-if="coolingData?.buffers" class="layer-section">
@@ -16,7 +16,7 @@
             />
             <label class="layer-toggle-label">
               <Temperature :size="20" class="layer-icon"/>
-              <span>Pixels de temperatura</span>
+              <span>{{ $t('layers.temperaturePixels') }}</span>
             </label>
           </div>
           <Badge
@@ -33,7 +33,7 @@
           <div class="opacity-control">
             <div class="opacity-header">
               <i class="pi pi-eye opacity-icon"></i>
-              <span class="opacity-label">Opacidade</span>
+              <span class="opacity-label">{{ $t('layers.opacity') }}</span>
               <span class="opacity-value">{{ Math.round(pixelOpacity * 100) }}%</span>
             </div>
             <input
@@ -76,7 +76,7 @@
             />
             <label class="layer-toggle-label">
               <i class="pi pi-chart-line" style="color: #22c55e; font-size: 18px;"></i>
-              <span>NDVI (Vegetação)</span>
+              <span>{{ $t('layers.ndvi') }}</span>
             </label>
           </div>
           <Badge
@@ -94,7 +94,7 @@
             <div class="opacity-control">
               <div class="opacity-header">
                 <i class="pi pi-eye opacity-icon"></i>
-                <span class="opacity-label">Opacidade NDVI</span>
+                <span class="opacity-label">{{ $t('layers.ndviOpacity') }}</span>
                 <span class="opacity-value">{{ Math.round(ndviOpacity * 100) }}%</span>
               </div>
               <input
@@ -126,7 +126,7 @@
           <!-- STATUS DE CARREGAMENTO -->
           <div v-if="loadingNdvi" class="loading-status">
             <i class="pi pi-spin pi-spinner"></i>
-            Carregando NDVI...
+            {{ $t('layers.loadingNdvi') }}
           </div>
           <div v-if="error" class="error-msg-ndvi">
             <i class="pi pi-exclamation-triangle"></i>
@@ -136,7 +136,7 @@
           <!-- LISTA DE DATAS (SELECT) -->
           <div v-if="dateOptions.length > 0" class="ndvi-dates-list">
             <div class="dates-header">
-              <span class="dates-title">📅 Data disponível</span>
+              <span class="dates-title">📅 {{ $t('layers.availableDate') }}</span>
               <Badge :value="dateOptions.length" severity="info"/>
             </div>
             <Select
@@ -145,7 +145,7 @@
                 class="dates-select"
                 optionLabel="label"
                 optionValue="value"
-                placeholder="Selecione uma data"
+                :placeholder="$t('layers.selectDate')"
                 @change="handleDateChange"
             />
           </div>
@@ -163,6 +163,7 @@ import {getLatestNdvi, getNdviByDate, getNdviList} from '~/services/ndviService'
 import {useTimeZone} from '~/composables/useTimeZone'
 import type {NDVIBuffer} from "~/types/ndvi";
 
+const {t} = useI18n()
 const {utcToLocalFormatted} = useTimeZone()
 
 // ============================================================
@@ -232,11 +233,11 @@ async function fetchNdviList() {
         isInitialLoad.value = false
       }
     } else {
-      error.value = result.error || 'Nenhuma data disponível'
+      error.value = result.error || t('layers.errors.noDates')
     }
   } catch (err) {
     console.error('Erro ao buscar lista NDVI:', err)
-    error.value = 'Erro ao carregar lista de datas'
+    error.value = t('layers.errors.loadDates')
   } finally {
     loadingNdvi.value = false
   }
@@ -260,11 +261,11 @@ async function loadNdvi() {
         emit('ndviDataLoaded', result.ndvi)
       }
     } else {
-      error.value = result.error || 'Erro ao carregar NDVI'
+      error.value = result.error || t('layers.errors.loadNdvi')
     }
   } catch (err) {
     console.error('Erro ao carregar NDVI:', err)
-    error.value = 'Erro ao carregar NDVI'
+    error.value = t('layers.errors.loadNdvi')
   } finally {
     loadingNdvi.value = false
   }
@@ -283,11 +284,11 @@ async function loadLatestNdvi() {
         emit('ndviDataLoaded', result.ndvi)
       }
     } else {
-      error.value = result.error || 'Nenhum NDVI disponível'
+      error.value = result.error || t('layers.errors.noNdvi')
     }
   } catch (err) {
     console.error('Erro ao carregar NDVI mais recente:', err)
-    error.value = 'Erro ao carregar NDVI mais recente'
+    error.value = t('layers.errors.loadLatestNdvi')
   } finally {
     loadingNdvi.value = false
   }

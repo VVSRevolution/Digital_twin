@@ -3,7 +3,7 @@
   <div class="timeline-overlay">
     <!-- HEADER -->
     <div class="timeline-header" @click="toggleExpand">
-      <span>📊 Analises</span>
+      <span>📊 {{ $t('timeline.title') }}</span>
       <span class="badge">{{ events.length }}</span>
       <span class="arrow">{{ isExpanded ? '▲' : '▼' }}</span>
     </div>
@@ -49,7 +49,7 @@
     </div>
 
     <div v-if="events.length === 0" class="empty">
-      Nenhuma análise
+      {{ $t('timeline.empty') }}
     </div>
   </div>
 </template>
@@ -57,6 +57,8 @@
 <script lang="ts" setup>
 import {computed, ref, watch} from 'vue'
 import type {CoolingAnalysisResult} from '~/types'
+
+const {localeProperties} = useI18n()
 
 const props = defineProps<{
   analyses: CoolingAnalysisResult[]
@@ -75,6 +77,8 @@ const selectedId = ref<string | null>(null)
 const events = computed(() => {
   if (!props.analyses || props.analyses.length === 0) return []
 
+  const dateLocale = localeProperties.value.language
+
   return props.analyses
       .filter(a => a.image_date)
       .sort((a, b) => new Date(b.image_date!).getTime() - new Date(a.image_date!).getTime())
@@ -83,15 +87,15 @@ const events = computed(() => {
         return {
           id: a.analysis_id || String(Math.random()),
           date: a.image_date,
-          dateFormatted: date.toLocaleDateString('pt-BR', {
+          dateFormatted: date.toLocaleDateString(dateLocale, {
             day: '2-digit',
             month: 'short',
             year: 'numeric',
           }),
           day: date.getDate().toString().padStart(2, '0'),
-          month: date.toLocaleDateString('pt-BR', {month: 'short'}),
+          month: date.toLocaleDateString(dateLocale, {month: 'short'}),
           year: date.getFullYear().toString(), // 🔥 ADICIONA O ANO
-          time: date.toLocaleTimeString('pt-BR', {
+          time: date.toLocaleTimeString(dateLocale, {
             hour: '2-digit',
             minute: '2-digit',
           }),

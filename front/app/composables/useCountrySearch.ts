@@ -208,18 +208,48 @@ export const COUNTRY_LIST: CountrySuggestion[] = [
   { id: 'VU', name: 'Vanuatu', code: 'VU' },
 ]
 
+// Nomes em inglês gerados pelo próprio navegador (a lista acima está em português)
+const englishNames = new Intl.DisplayNames(['en'], {type: 'region'})
+
+function getEnglishName(country: CountrySuggestion): string {
+  return englishNames.of(country.code) ?? country.name
+}
+
 export function useCountrySearch() {
+  const {locale} = useI18n()
   const countrySuggestions = ref<CountrySuggestion[]>([])
   const showCountrySuggestions = ref(false)
   const countryCache = new Map<string, CountrySuggestion[]>()
 
+  function localize(country: CountrySuggestion): CountrySuggestion {
+    return locale.value === 'en' ? {...country, name: getEnglishName(country)} : country
+  }
+
+  function findByName(name: string): CountrySuggestion | undefined {
+    const query = name.trim().toLowerCase()
+    return COUNTRY_LIST.find(c => c.name.toLowerCase() === query || getEnglishName(c).toLowerCase() === query)
+  }
+
+  function getCountryName(code: string): string {
+    const country = getCountryByCode(code)
+    return country ? localize(country).name : code
+  }
+
+  /**
+   * Nome enviado ao backend, que filtra por ele: não pode mudar com o idioma da tela
+   */
+  function toCanonicalName(name: string): string {
+    return findByName(name)?.name ?? name
+  }
+
   function searchCountries(query: string): CountrySuggestion[] {
     if (!query || query.length < 1) return []
 
-    const cacheKey = query.toLowerCase()
+    const cacheKey = `${locale.value}_${query.toLowerCase()}`
     if (countryCache.has(cacheKey)) return countryCache.get(cacheKey) || []
 
     const results = COUNTRY_LIST
+        .map(localize)
         .filter(c => c.name.toLowerCase().includes(query.toLowerCase()) ||
             c.code.toLowerCase().includes(query.toLowerCase()))
         .slice(0, 8)
@@ -241,7 +271,7 @@ export function useCountrySearch() {
   }
 
   function getCodeByName(name: string): string | undefined {
-    return COUNTRY_LIST.find(c => c.name.toLowerCase() === name.toLowerCase())?.code
+    return findByName(name)?.code
   }
 
   return {
@@ -251,6 +281,8 @@ export function useCountrySearch() {
     hideSuggestions,
     getCountryList,
     getCountryByCode,
-    getCodeByName
+    getCodeByName,
+    getCountryName,
+    toCanonicalName
   }
 }

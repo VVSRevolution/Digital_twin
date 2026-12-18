@@ -3,6 +3,23 @@
     <NuxtPage/>
   </div>
 </template>
+<script lang="ts" setup>
+const {t, locale} = useI18n()
+const primevue = usePrimeVue()
+
+useHead({htmlAttrs: {lang: () => locale.value}})
+
+// Textos internos dos componentes do PrimeVue (Select, MultiSelect)
+watch(locale, () => {
+  Object.assign(primevue.config.locale!, {
+    emptyMessage: t('common.noOptions'),
+    emptyFilterMessage: t('common.noResults'),
+    emptySearchMessage: t('common.noResults'),
+    emptySelectionMessage: t('common.noSelection'),
+    selectionMessage: `{0} ${t('common.itemsSelected')}`
+  })
+}, {immediate: true})
+</script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Titillium+Web:wght@400;600;700&display=swap');
 @import '~/assets/styles/overlays.css';

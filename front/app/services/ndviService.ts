@@ -34,7 +34,7 @@ export async function getNdviList(parkId: number): Promise<NDVIListResponse> {
             count: 0,
             dates: [],
             metadata: [],
-            error: 'Erro ao buscar lista de NDVI'
+            error: tg('layers.errors.loadDates')
         }
     }
 }
@@ -58,7 +58,7 @@ export async function getLatestNdvi(parkId: number): Promise<NDVILatestResponse>
             ndvi: [],
             total_pixels: 0,
             statistics: null,
-            error: 'Erro ao buscar NDVI mais recente'
+            error: tg('layers.errors.loadLatestNdvi')
         }
     }
 }
@@ -82,7 +82,7 @@ export async function getNdviByDate(parkId: number, date: string): Promise<NDVID
             ndvi: [],
             total_pixels: 0,
             statistics: null,
-            error: 'Erro ao buscar NDVI por data'
+            error: tg('layers.errors.ndviByDate')
         }
     }
 }
